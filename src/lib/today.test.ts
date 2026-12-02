@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { localDate, validTimeZone } from "@/lib/today"
+import { formatDay, localDate, validTimeZone } from "@/lib/today"
 
 describe("localDate", () => {
   it("uses the browser's zone, not the server's", () => {
@@ -26,5 +26,12 @@ describe("validTimeZone", () => {
     expect(validTimeZone("Not/AZone")).toBeNull()
     expect(validTimeZone("")).toBeNull()
     expect(validTimeZone(undefined)).toBeNull()
+  })
+})
+
+describe("formatDay", () => {
+  it("names the weekday and date without shifting zones", () => {
+    expect(formatDay("2026-12-02")).toBe("Wed, Dec 2")
+    expect(formatDay("2027-01-01")).toBe("Fri, Jan 1")
   })
 })

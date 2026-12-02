@@ -20,3 +20,13 @@ export function validTimeZone(tz: string | undefined): string | null {
     return null
   }
 }
+
+// Dates are calendar days, so format them in UTC to keep the day fixed.
+export function formatDay(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+}
