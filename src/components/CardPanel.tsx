@@ -11,12 +11,15 @@ export function CardPanel({
   subtitle,
   cardId,
   data,
+  today,
+  fullCardIds,
 }: {
   title: string
   subtitle?: string
   cardId: string
   data: CardLines
   today: string
+  fullCardIds: string[]
 }) {
   const headingId = useId()
   const { rows, overflow } = slots(data.lines)
@@ -48,6 +51,8 @@ export function CardPanel({
               position={i}
               number={i + 1}
               line={line}
+              today={today}
+              fullCardIds={fullCardIds}
             />
           ))}
           {overflow.map((line, i) => (
@@ -57,6 +62,8 @@ export function CardPanel({
               position={line.position}
               number={LINES_PER_CARD + i + 1}
               line={line}
+              today={today}
+              fullCardIds={fullCardIds}
             />
           ))}
         </ol>

@@ -1,9 +1,16 @@
 "use client"
 
-import { useOptimistic, useRef, useState, useTransition } from "react"
+import {
+  useCallback,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react"
 import { toast } from "sonner"
 
 import { saveLineAction, setSignalAction } from "@/app/actions"
+import { LineMenu } from "@/components/LineMenu"
 import {
   glyphs,
   type Line,
@@ -25,11 +32,15 @@ export function LineRow({
   position,
   number,
   line,
+  today,
+  fullCardIds,
 }: {
   cardId: string
   position: number
   number: number
   line: Line | null
+  today: string
+  fullCardIds: string[]
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState("")
@@ -37,6 +48,8 @@ export function LineRow({
   const [, startSignal] = useTransition()
   const [signal, setOptimisticSignal] = useOptimistic(line?.signal ?? "empty")
   const settled = useRef(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   function edit() {
     settled.current = false
@@ -136,6 +149,40 @@ export function LineRow({
         >
           {line?.text}
         </button>
+      )}
+      {line && !editing && (
+        <div
+          className={`dropdown dropdown-end ${menuOpen ? "dropdown-open" : ""}`}
+        >
+          <button
+            type="button"
+            aria-label="Line menu"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="btn btn-square btn-ghost text-base-content/50 btn-sm hover:text-base-content"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="currentColor"
+            >
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+          {menuOpen && (
+            <LineMenu
+              line={line}
+              cardId={cardId}
+              today={today}
+              fullCardIds={fullCardIds}
+              onClose={closeMenu}
+            />
+          )}
+        </div>
       )}
     </li>
   )
