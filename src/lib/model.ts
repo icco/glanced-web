@@ -148,3 +148,24 @@ export function moveTargets(
 export function isFull(lines: Line[]): boolean {
   return slots(lines).rows.every((r) => r !== null)
 }
+
+export function todayCardDate(id: string): string | null {
+  const date = /^today:(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1]
+  if (!date) {
+    return null
+  }
+  const t = new Date(`${date}T00:00:00Z`)
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === date
+    ? date
+    : null
+}
+
+export function fullCardIds(board: Board, date: string): string[] {
+  return Object.entries({
+    [cardId("today", date)]: board.today,
+    next: board.next,
+    someday: board.someday,
+  })
+    .filter(([, c]) => isFull(c.lines))
+    .map(([id]) => id)
+}

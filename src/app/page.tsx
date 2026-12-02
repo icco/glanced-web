@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Board } from "@/components/Board"
 import { Landing } from "@/components/Landing"
 import { TodaySync } from "@/components/TodaySync"
+import { WaitForZone } from "@/components/WaitForZone"
 import { getToken, today } from "@/lib/session"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
@@ -13,17 +14,13 @@ export default async function Home() {
     return <Landing />
   }
   const date = await today()
+  if (!date) {
+    return <WaitForZone />
+  }
   return (
     <>
       <TodaySync />
-      {date ? (
-        <Board token={token} date={date} />
-      ) : (
-        <div className="grid place-items-center py-20">
-          <span className="loading loading-md loading-dots" />
-          <span className="sr-only">Loading</span>
-        </div>
-      )}
+      <Board token={token} date={date} />
     </>
   )
 }

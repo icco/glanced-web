@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   cardId,
+  fullCardIds,
   isFull,
   type Line,
   moveTargets,
@@ -9,6 +10,7 @@ import {
   ratingAfterClick,
   type Signal,
   slots,
+  todayCardDate,
 } from "@/lib/model"
 
 function line(
@@ -125,5 +127,45 @@ describe("isFull", () => {
     expect(isFull(lines)).toBe(true)
     expect(isFull(lines.slice(0, 9))).toBe(false)
     expect(isFull([...lines.slice(0, 9), line("hi", 14)])).toBe(false)
+  })
+})
+
+describe("todayCardDate", () => {
+  it("returns the date of a real Today card id", () => {
+    expect(todayCardDate("today:2026-12-02")).toBe("2026-12-02")
+    expect(todayCardDate("today:2028-02-29")).toBe("2028-02-29")
+  })
+
+  it("rejects other ids and impossible dates", () => {
+    expect(todayCardDate("next")).toBeNull()
+    expect(todayCardDate("someday")).toBeNull()
+    expect(todayCardDate("today:2026-13-45")).toBeNull()
+    expect(todayCardDate("today:2027-02-29")).toBeNull()
+    expect(todayCardDate("today:2026-12-2")).toBeNull()
+  })
+})
+
+describe("fullCardIds", () => {
+  it("names the board cards with no free row", () => {
+    const ten = Array.from({ length: 10 }, (_, i) => line(`l${i}`, i))
+    const card = (id: string) => ({
+      id,
+      kind: "next" as const,
+      date: null,
+      card_signal: 0,
+      updated_at: 0,
+      device_id: "",
+      deleted: false,
+    })
+    const board = {
+      today: { card: card("today:2026-12-02"), lines: ten },
+      next: { card: card("next"), lines: ten.slice(0, 9) },
+      someday: { card: card("someday"), lines: ten },
+      carry_over: null,
+    }
+    expect(fullCardIds(board, "2026-12-02")).toEqual([
+      "today:2026-12-02",
+      "someday",
+    ])
   })
 })
