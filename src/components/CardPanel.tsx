@@ -1,7 +1,9 @@
 "use client"
 
-import { useId } from "react"
+import { type KeyboardEvent, useId, useOptimistic, useTransition } from "react"
+import { toast } from "sonner"
 
+import { rateAction } from "@/app/actions"
 import { LineRow } from "@/components/LineRow"
 import { RatingDots } from "@/components/RatingDots"
 import { type CardLines, LINES_PER_CARD, slots } from "@/lib/model"
@@ -23,9 +25,42 @@ export function CardPanel({
 }) {
   const headingId = useId()
   const { rows, overflow } = slots(data.lines)
+  const isToday = cardId.startsWith("today:")
+  const [rating, setOptimisticRating] = useOptimistic(data.card.card_signal)
+  const [, start] = useTransition()
+
+  function rate(n: number) {
+    start(async () => {
+      setOptimisticRating(n)
+      const res = await rateAction(cardId, n)
+      if (!res.ok) {
+        toast.error(res.error)
+      }
+    })
+  }
+
+  function onKey(e: KeyboardEvent<HTMLElement>) {
+    const row =
+      e.target instanceof HTMLElement && e.target.matches("[data-line-row]")
+    if (
+      !isToday ||
+      !row ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      !/^[0-3]$/.test(e.key)
+    ) {
+      return
+    }
+    e.preventDefault()
+    rate(Number(e.key))
+  }
+
   return (
     <section
       aria-labelledby={headingId}
+      data-card-panel=""
+      onKeyDown={onKey}
       data-card-id={cardId}
       className="card min-w-0 bg-base-200 shadow-sm"
     >
@@ -39,9 +74,7 @@ export function CardPanel({
               </span>
             )}
           </h2>
-          {cardId.startsWith("today:") && (
-            <RatingDots cardId={cardId} value={data.card.card_signal} />
-          )}
+          {isToday && <RatingDots value={rating} onRate={rate} />}
         </div>
         <ol>
           {rows.map((line, i) => (

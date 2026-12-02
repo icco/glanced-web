@@ -1,5 +1,6 @@
 import { CardPanel } from "@/components/CardPanel"
 import { CarryOverDialog } from "@/components/CarryOverDialog"
+import { Keyboard } from "@/components/Keyboard"
 import { api } from "@/lib/api"
 import { isFull } from "@/lib/model"
 import { orLogin } from "@/lib/session"
@@ -39,6 +40,7 @@ export async function Board({ token, date }: { token: string; date: string }) {
           today={date}
         />
       )}
+      <Keyboard />
     </div>
   )
 }
