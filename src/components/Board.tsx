@@ -1,4 +1,5 @@
 import { CardPanel } from "@/components/CardPanel"
+import { CarryOverDialog } from "@/components/CarryOverDialog"
 import { api } from "@/lib/api"
 import { isFull } from "@/lib/model"
 import { orLogin } from "@/lib/session"
@@ -31,6 +32,13 @@ export async function Board({ token, date }: { token: string; date: string }) {
         data={board.someday}
         {...shared}
       />
+      {board.carry_over && (
+        <CarryOverDialog
+          key={board.carry_over.from.id}
+          offer={board.carry_over}
+          today={date}
+        />
+      )}
     </div>
   )
 }
