@@ -1,12 +1,12 @@
 {
-  "name": "nextjs-template",
+  "name": "glanced-web",
   "version": "1.0.0",
-  "description": "A Next.js starter for icco projects.",
+  "description": "Desktop web UI for Glanced cards.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "Nat Welch <nat@natwelch.com>",
-  "repository": "https://github.com/icco/nextjs-template.git",
+  "repository": "https://github.com/icco/glanced-web.git",
   "packageManager": "pnpm@11.2.2",
   "engines": {
     "node": ">=26"

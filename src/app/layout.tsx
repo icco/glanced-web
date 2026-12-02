@@ -4,10 +4,23 @@ import { Footer } from "@icco/react-common/Footer"
 import { ThemeProvider } from "@icco/react-common/ThemeProvider"
 import { WebVitals } from "@icco/react-common/WebVitals"
 import type { Metadata } from "next"
+import { Roboto, Roboto_Slab } from "next/font/google"
+import { cookies } from "next/headers"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { Header } from "@/components/Header"
-import { site } from "@/lib/site"
+import { legalLinks, site } from "@/lib/site"
+
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
+})
+const robotoSlab = Roboto_Slab({
+  subsets: ["latin"],
+  variable: "--font-roboto-slab",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -23,9 +36,18 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: site.name, description: site.description },
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const signedIn = (await cookies()).has("glanced_session")
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${roboto.variable} ${robotoSlab.variable}`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-screen flex-col bg-base-100 font-sans text-base-content antialiased">
         <a
           href="#main"
@@ -34,13 +56,27 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <ThemeProvider>
-          <Header />
+          <Header signedIn={signedIn} />
           {site.analyticsPath && (
             <WebVitals analyticsPath={site.analyticsPath} />
           )}
           <main id="main" tabIndex={-1} className="flex-1">
             {children}
           </main>
+          <nav
+            aria-label="Legal"
+            className="flex justify-center gap-6 pt-12 text-sm text-base-content/70"
+          >
+            {legalLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="hover:text-base-content"
+              >
+                {l.name}
+              </Link>
+            ))}
+          </nav>
           <Footer sourceRepo={site.repository} {...site.footer} />
         </ThemeProvider>
       </body>
