@@ -21,16 +21,28 @@ export function TodaySync() {
       document.cookie = `${TZ_COOKIE}=${tz}; path=/; max-age=31536000; samesite=lax`
       router.refresh()
     }
-    const onFocus = () => router.refresh()
+    // A failed refresh reloads the whole page, so skip it while offline or
+    // while a line editor holds a draft; the next save refreshes anyway.
+    const sync = () => {
+      if (
+        !navigator.onLine ||
+        document.querySelector("[data-line-row] input")
+      ) {
+        return
+      }
+      router.refresh()
+    }
     const onVisible = () => {
       if (document.visibilityState === "visible") {
-        router.refresh()
+        sync()
       }
     }
-    window.addEventListener("focus", onFocus)
+    window.addEventListener("focus", sync)
+    window.addEventListener("online", sync)
     document.addEventListener("visibilitychange", onVisible)
     return () => {
-      window.removeEventListener("focus", onFocus)
+      window.removeEventListener("focus", sync)
+      window.removeEventListener("online", sync)
       document.removeEventListener("visibilitychange", onVisible)
     }
   }, [router])

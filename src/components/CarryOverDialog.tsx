@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import { carryOverAction } from "@/app/actions"
+import { callAction } from "@/lib/action"
 import { type CarryOffer, glyphs } from "@/lib/model"
 
 const DISMISSED_KEY = "glanced:carryover-dismissed"
@@ -60,7 +61,9 @@ export function CarryOverDialog({
   function carry() {
     const ids = offer.lines.map((l) => l.id).filter((id) => selected.has(id))
     start(async () => {
-      const res = await carryOverAction(offer.from.id, today, ids)
+      const res = await callAction(() =>
+        carryOverAction(offer.from.id, today, ids)
+      )
       if (res.ok) {
         ref.current?.close()
         return

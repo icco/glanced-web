@@ -9,6 +9,7 @@ import {
   moveAction,
   setSignalAction,
 } from "@/app/actions"
+import { callAction } from "@/lib/action"
 import { type Line, moveTargets } from "@/lib/model"
 
 export function LineMenu({
@@ -41,7 +42,7 @@ export function LineMenu({
   function act(action: () => Promise<ActionResult>) {
     onClose()
     start(async () => {
-      const res = await action()
+      const res = await callAction(action)
       if (!res.ok) {
         toast.error(res.error)
       }

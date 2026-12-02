@@ -12,6 +12,7 @@ import { toast } from "sonner"
 
 import { deleteAction, saveLineAction, setSignalAction } from "@/app/actions"
 import { LineMenu } from "@/components/LineMenu"
+import { callAction } from "@/lib/action"
 import {
   glyphs,
   type Line,
@@ -79,11 +80,8 @@ export function LineRow({
     }
     settled.current = true
     startSave(async () => {
-      const res = await saveLineAction(
-        cardId,
-        position,
-        line?.id ?? null,
-        draft
+      const res = await callAction(() =>
+        saveLineAction(cardId, position, line?.id ?? null, draft)
       )
       if (res.ok) {
         finish(refocus)
@@ -100,7 +98,7 @@ export function LineRow({
     }
     startSignal(async () => {
       setOptimisticSignal(next)
-      const res = await setSignalAction(line.id, next)
+      const res = await callAction(() => setSignalAction(line.id, next))
       if (!res.ok) {
         toast.error(res.error)
       }
@@ -118,7 +116,7 @@ export function LineRow({
       return
     }
     startSignal(async () => {
-      const res = await deleteAction(line.id)
+      const res = await callAction(() => deleteAction(line.id))
       if (!res.ok) {
         toast.error(res.error)
       }

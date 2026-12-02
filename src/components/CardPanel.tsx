@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { rateAction } from "@/app/actions"
 import { LineRow } from "@/components/LineRow"
 import { RatingDots } from "@/components/RatingDots"
+import { callAction } from "@/lib/action"
 import { type CardLines, LINES_PER_CARD, slots } from "@/lib/model"
 
 export function CardPanel({
@@ -32,7 +33,7 @@ export function CardPanel({
   function rate(n: number) {
     start(async () => {
       setOptimisticRating(n)
-      const res = await rateAction(cardId, n)
+      const res = await callAction(() => rateAction(cardId, n))
       if (!res.ok) {
         toast.error(res.error)
       }

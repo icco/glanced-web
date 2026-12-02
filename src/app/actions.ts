@@ -3,7 +3,8 @@
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 
-import { api, CardFullError, UnauthorizedError } from "@/lib/api"
+import { SAVE_FAILED } from "@/lib/action"
+import { api, ApiError, CardFullError, UnauthorizedError } from "@/lib/api"
 import type { Signal } from "@/lib/model"
 import { requireToken } from "@/lib/session"
 
@@ -25,9 +26,13 @@ async function run(
   if (failure instanceof CardFullError) {
     return { ok: false, error: "That card is full." }
   }
+  if (failure instanceof ApiError && failure.status === 404) {
+    refresh()
+    return { ok: false, error: "That line changed on another device." }
+  }
   if (failure !== null) {
     console.error(failure)
-    return { ok: false, error: "Couldn't save. Try again." }
+    return { ok: false, error: SAVE_FAILED }
   }
   refresh()
   return { ok: true }
