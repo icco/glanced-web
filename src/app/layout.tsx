@@ -5,11 +5,11 @@ import { ThemeProvider } from "@icco/react-common/ThemeProvider"
 import { WebVitals } from "@icco/react-common/WebVitals"
 import type { Metadata } from "next"
 import { Roboto, Roboto_Slab } from "next/font/google"
-import { cookies } from "next/headers"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { Header } from "@/components/Header"
+import { getToken } from "@/lib/session"
 import { legalLinks, site } from "@/lib/site"
 
 const roboto = Roboto({
@@ -41,7 +41,7 @@ export default async function RootLayout({
 }: {
   children: ReactNode
 }) {
-  const signedIn = (await cookies()).has("glanced_session")
+  const signedIn = (await getToken()) !== null
   return (
     <html
       lang="en"
