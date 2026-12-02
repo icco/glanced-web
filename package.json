@@ -22,6 +22,7 @@
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm type-check && pnpm format:check",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.2",
     "@types/react": "^19.3.0",
