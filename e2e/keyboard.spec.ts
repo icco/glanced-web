@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
-import { card, line, seed, signIn } from "./helpers"
+import { card, hydrated, line, seed, settled, signIn } from "./helpers"
 
 function region(page: Page, name: string | RegExp) {
   return page.getByRole("main").getByRole("region", { name })
@@ -25,6 +25,7 @@ async function seedBoard(
     ],
   })
   await page.goto("/")
+  await hydrated(page)
 }
 
 test("navigate and cycle", async ({ context, page }) => {
@@ -84,6 +85,7 @@ test("delete with x", async ({ context, page }) => {
   await next.nth(0).focus()
   await page.keyboard.press("x")
   await expect(next.nth(0)).not.toContainText("Taxes")
+  await settled(page)
   await page.reload()
   await expect(rows(page, "Next").nth(0)).not.toContainText("Taxes")
 })
@@ -161,6 +163,7 @@ test("modifier keys pass through", async ({ context, page }) => {
   await next.nth(0).focus()
   await page.keyboard.press("Control+x")
   await page.keyboard.press("Meta+d")
+  await settled(page)
   await page.reload()
   await expect(rows(page, "Next").nth(0)).toContainText("Taxes")
   await expect(

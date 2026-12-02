@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
-import { card, failNext, line, seed, signIn } from "./helpers"
+import { card, failNext, line, seed, settled, signIn } from "./helpers"
 
 function cardRows(page: Page, name: string | RegExp) {
   return page
@@ -51,6 +51,7 @@ test("escape cancels an edit", async ({ context, page }) => {
   await input.press("Escape")
   await expect(input).toHaveCount(0)
   await expect(rows.nth(0)).toContainText("Taxes")
+  await settled(page)
   await page.reload()
   await expect(cardRows(page, "Next").nth(0)).toContainText("Taxes")
 })
@@ -69,6 +70,7 @@ test("clear text deletes", async ({ context, page }) => {
   await input.press("Enter")
   await expect(input).toHaveCount(0)
   await expect(rows.nth(0)).not.toContainText("Taxes")
+  await settled(page)
   await page.reload()
   await expect(cardRows(page, "Next").nth(0)).not.toContainText("Taxes")
 })
@@ -89,6 +91,7 @@ test("cycle signal", async ({ context, page }) => {
   await expect(dot).toHaveAccessibleName("Done")
   await dot.click()
   await expect(dot).toHaveAccessibleName("To do")
+  await settled(page)
   await page.reload()
   await expect(
     cardRows(page, /^Today/)
@@ -112,6 +115,7 @@ test("signal survives a reload", async ({ context, page }) => {
       .nth(0)
       .getByRole("button", { name: "In progress" })
   ).toBeVisible()
+  await settled(page)
   await page.reload()
   await expect(
     cardRows(page, /^Today/)
@@ -130,6 +134,7 @@ test("delegated does not cycle", async ({ context, page }) => {
   const dot = cardRows(page, "Next").nth(0).getByRole("button").first()
   await expect(dot).toHaveAccessibleName("Delegated to someone else")
   await dot.click()
+  await settled(page)
   await page.reload()
   await expect(
     cardRows(page, "Next").nth(0).getByRole("button").first()
@@ -147,6 +152,7 @@ test("rate the day", async ({ context, page }) => {
   await three.click()
   await expect(two).toHaveAttribute("aria-pressed", "true")
   await expect(three).toHaveAttribute("aria-pressed", "false")
+  await settled(page)
   await page.reload()
   await expect(two).toHaveAttribute("aria-pressed", "true")
 })

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
-import { card, line, seed, signIn } from "./helpers"
+import { card, line, seed, settled, signIn } from "./helpers"
 
 function cardRows(page: Page, name: string | RegExp) {
   return page
@@ -29,6 +29,7 @@ test("mark delegated", async ({ context, page }) => {
   await expect(menu).toHaveCount(0)
   const dot = cardRows(page, "Next").nth(0).getByRole("button").first()
   await expect(dot).toHaveAccessibleName("Delegated to someone else")
+  await settled(page)
   await page.reload()
   await expect(dot).toHaveAccessibleName("Delegated to someone else")
 })
@@ -84,6 +85,7 @@ test("delete", async ({ context, page }) => {
   await menu.getByRole("menuitem", { name: "Delete" }).click()
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(cardRows(page, "Next").nth(0)).not.toContainText("Taxes")
+  await settled(page)
   await page.reload()
   await expect(cardRows(page, "Next").nth(0)).not.toContainText("Taxes")
 })

@@ -46,7 +46,7 @@ export function LineRow({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState("")
   const [saving, startSave] = useTransition()
-  const [, startSignal] = useTransition()
+  const [changing, startSignal] = useTransition()
   const [signal, setOptimisticSignal] = useOptimistic(line?.signal ?? "empty")
   const settled = useRef(false)
   const rowRef = useRef<HTMLLIElement>(null)
@@ -151,6 +151,7 @@ export function LineRow({
     <li
       ref={rowRef}
       tabIndex={-1}
+      aria-busy={saving || changing}
       data-line-row=""
       onKeyDown={onRowKey}
       className="flex min-h-11 items-center gap-2 rounded-field border-b border-base-300 last:border-b-0 focus:outline-2 focus:-outline-offset-2 focus:outline-primary"

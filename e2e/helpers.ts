@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import type { BrowserContext } from "@playwright/test"
+import { type BrowserContext, expect, type Page } from "@playwright/test"
 
 import type { Card, Line, Signal } from "@/lib/model"
 import { localDate } from "@/lib/today"
@@ -82,4 +82,15 @@ export function line(
     device_id: "phone",
     deleted: false,
   }
+}
+
+// Optimistic updates show before the save lands; wait for every row and
+// rating to finish saving before a reload.
+export async function settled(page: Page): Promise<void> {
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+}
+
+// Keyboard marks the first row tabbable once it has mounted its listeners.
+export async function hydrated(page: Page): Promise<void> {
+  await expect(page.locator('[data-line-row][tabindex="0"]')).toHaveCount(1)
 }

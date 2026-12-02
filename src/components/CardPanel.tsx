@@ -27,7 +27,7 @@ export function CardPanel({
   const { rows, overflow } = slots(data.lines)
   const isToday = cardId.startsWith("today:")
   const [rating, setOptimisticRating] = useOptimistic(data.card.card_signal)
-  const [, start] = useTransition()
+  const [ratingBusy, start] = useTransition()
 
   function rate(n: number) {
     start(async () => {
@@ -74,7 +74,9 @@ export function CardPanel({
               </span>
             )}
           </h2>
-          {isToday && <RatingDots value={rating} onRate={rate} />}
+          {isToday && (
+            <RatingDots value={rating} busy={ratingBusy} onRate={rate} />
+          )}
         </div>
         <ol>
           {rows.map((line, i) => (
