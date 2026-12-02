@@ -7,6 +7,7 @@ import type { Metadata } from "next"
 import { Roboto, Roboto_Slab } from "next/font/google"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { Toaster } from "sonner"
 
 import { Header } from "@/components/Header"
 import { getToken } from "@/lib/session"
@@ -78,6 +79,7 @@ export default async function RootLayout({
             ))}
           </nav>
           <Footer sourceRepo={site.repository} {...site.footer} />
+          <Toaster theme="system" position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

@@ -37,16 +37,24 @@ export function CardPanel({
             )}
           </h2>
           {cardId.startsWith("today:") && (
-            <RatingDots value={data.card.card_signal} />
+            <RatingDots cardId={cardId} value={data.card.card_signal} />
           )}
         </div>
         <ol>
           {rows.map((line, i) => (
-            <LineRow key={line?.id ?? `slot-${i}`} number={i + 1} line={line} />
+            <LineRow
+              key={line?.id ?? `slot-${i}`}
+              cardId={cardId}
+              position={i}
+              number={i + 1}
+              line={line}
+            />
           ))}
           {overflow.map((line, i) => (
             <LineRow
               key={line.id}
+              cardId={cardId}
+              position={line.position}
               number={LINES_PER_CARD + i + 1}
               line={line}
             />
