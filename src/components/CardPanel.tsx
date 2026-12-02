@@ -82,7 +82,7 @@ export function CardPanel({
         <ol>
           {rows.map((line, i) => (
             <LineRow
-              key={line?.id ?? `slot-${i}`}
+              key={`slot-${i}`}
               cardId={cardId}
               position={i}
               number={i + 1}

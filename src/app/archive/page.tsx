@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { Keyboard } from "@/components/Keyboard"
+import { TodaySync } from "@/components/TodaySync"
 import { WaitForZone } from "@/components/WaitForZone"
 import { api } from "@/lib/api"
 import { glyphs, todayCardDate } from "@/lib/model"
@@ -37,6 +38,7 @@ export default async function ArchivePage({
 
   return (
     <div className="mx-auto max-w-xl space-y-6 px-4 py-8">
+      <TodaySync />
       <h1 className="text-3xl font-bold">Archive</h1>
       {cards.length === 0 ? (
         <p className="text-base-content/70">Past Today cards show up here.</p>

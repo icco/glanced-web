@@ -135,3 +135,15 @@ test("load more pages through the archive", async ({ context, page }) => {
   await expect(rows.nth(0)).toContainText(label(dates[60]))
   await expect(page.getByRole("link", { name: "Load more" })).toHaveCount(0)
 })
+
+test("archive refreshes on focus", async ({ context, page }) => {
+  const { token, today } = await signIn(context)
+  const [d1, d2] = [1, 2].map((n) => daysBefore(today, n))
+  await seed(token, { cards: [card(`today:${d1}`)] })
+  await page.goto("/archive")
+  const rows = page.getByRole("main").getByRole("listitem")
+  await expect(rows).toHaveCount(1)
+  await seed(token, { cards: [card(`today:${d1}`), card(`today:${d2}`)] })
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+  await expect(rows).toHaveCount(2)
+})

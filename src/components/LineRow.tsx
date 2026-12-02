@@ -23,9 +23,9 @@ import {
 
 const signalColors: Record<Signal, string> = {
   empty: "text-base-content/70",
-  half: "text-warning",
-  done: "text-success",
-  delegated: "text-info",
+  half: "text-base-content dark:text-warning",
+  done: "text-base-content dark:text-success",
+  delegated: "text-base-content dark:text-info",
   migrated: "text-base-content/50",
 }
 

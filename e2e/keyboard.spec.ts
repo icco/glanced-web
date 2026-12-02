@@ -170,3 +170,17 @@ test("modifier keys pass through", async ({ context, page }) => {
     rows(page, "Next").nth(0).getByRole("button", { name: "To do" })
   ).toBeVisible()
 })
+
+test("adding a line keeps focus on its row", async ({ context, page }) => {
+  await seedBoard(page, context)
+  const today = rows(page, /^Today/)
+  await today.nth(2).focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.type("Taxes")
+  await page.keyboard.press("Enter")
+  await expect(today.nth(2)).toContainText("Taxes")
+  await expect(today.nth(2)).toBeFocused()
+  await page.keyboard.press("j")
+  await expect(today.nth(3)).toBeFocused()
+  await expect(page.locator('[data-line-row][tabindex="0"]')).toHaveCount(1)
+})
