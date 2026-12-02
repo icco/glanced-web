@@ -1,21 +1,34 @@
 import type { NavLink } from "@icco/react-common/SiteHeader"
 
-// Customize this file when creating a site.
 export const site = {
-  name: "Next.js starter",
-  description: "A small beginning for your next idea.",
-  url: "https://example.com",
-  repository: "https://github.com/icco/nextjs-template",
-  navigation: [{ name: "Home", href: "/" }] satisfies NavLink[],
-  // Set to your reportd path (e.g. /analytics/my-site) to enable Web Vitals.
+  name: "Glanced",
+  description: "Analog-style daily task cards: Today, Next, and Someday.",
+  url: "https://glanced.timeclimbers.com",
+  repository: "https://github.com/icco/glanced-web",
   analyticsPath: "",
   footer: {
     showRecurseCenter: true,
-    showPrivacyPolicy: true,
-    // Social includes /feed.rss; enable after adding a feed to your project.
+    // The shared footer's privacy link points at natwelch.com; Glanced links its own above the footer.
+    showPrivacyPolicy: false,
     showSocial: false,
-    // The shared rings use natwelch.com's membership IDs and fetch remote data.
     showRecurseRing: false,
     showXXIIVVRing: false,
   },
 } as const
+
+// Account, sign-in, and sign-up are served by glanced-api, so prefetching them as Next routes would fail.
+export const signedInLinks: NavLink[] = [
+  { name: "Today", href: "/" },
+  { name: "Archive", href: "/archive" },
+  { name: "Account", href: "/account", prefetch: false },
+]
+
+export const signedOutLinks: NavLink[] = [
+  { name: "Sign in", href: "/login", prefetch: false },
+  { name: "Sign up", href: "/signup", prefetch: false },
+]
+
+export const legalLinks = [
+  { name: "Privacy", href: "/privacy" },
+  { name: "Terms", href: "/terms" },
+] as const
