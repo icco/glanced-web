@@ -102,7 +102,10 @@ test("coming back online refreshes", async ({ context, page }) => {
   await expect(next).toContainText("Dentist")
 })
 
-test("line deleted elsewhere says so", async ({ context, page }) => {
+test("line deleted elsewhere says so and keeps the draft", async ({
+  context,
+  page,
+}) => {
   const { token } = await signIn(context)
   const taxes = line("next", 0, "Taxes")
   await seed(token, { cards: [card("next")], lines: [taxes] })
@@ -120,5 +123,11 @@ test("line deleted elsewhere says so", async ({ context, page }) => {
   await expect(
     page.getByText("That line changed on another device.")
   ).toBeVisible()
-  await expect(rows.nth(0)).not.toContainText("Taxes")
+  await expect(rows.nth(0).getByRole("button", { name: "To do" })).toHaveCount(
+    0
+  )
+  await expect(rows.nth(0).getByRole("textbox")).toHaveValue("Taxes due")
+  await page.keyboard.press("Enter")
+  await expect(rows.nth(0).getByRole("textbox")).toHaveCount(0)
+  await expect(rows.nth(0)).toContainText("Taxes due")
 })
