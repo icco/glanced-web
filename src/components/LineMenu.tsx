@@ -78,7 +78,7 @@ export function LineMenu({
           onClose()
         }
       }}
-      className="menu dropdown-content z-10 w-48 rounded-box bg-base-100 p-2 shadow-lg"
+      className="dropdown-content menu z-10 w-48 rounded-box bg-base-100 p-2 shadow-lg"
     >
       {items.map((item) => (
         <li
