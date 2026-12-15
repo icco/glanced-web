@@ -5,6 +5,7 @@ import { ThemeProvider } from "@icco/react-common/ThemeProvider"
 import { WebVitals } from "@icco/react-common/WebVitals"
 import type { Metadata } from "next"
 import { Roboto, Roboto_Slab } from "next/font/google"
+import { headers } from "next/headers"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { Toaster } from "sonner"
@@ -43,6 +44,7 @@ export default async function RootLayout({
   children: ReactNode
 }) {
   const signedIn = (await getToken()) !== null
+  const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
     <html
       lang="en"
@@ -56,7 +58,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <Header signedIn={signedIn} />
           {site.analyticsPath && (
             <WebVitals analyticsPath={site.analyticsPath} />
