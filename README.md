@@ -47,4 +47,4 @@ docker run --rm -p 8080:8080 -e GLANCED_API_URL=http://host.docker.internal:1808
 
 The committed `.npmrc` sends only the `@icco` scope to GitHub Packages and reads credentials from `NODE_AUTH_TOKEN`. Locally, use a GitHub token with `read:packages`. Never commit the token.
 
-Actions use `GITHUB_TOKEN`, so this repository needs **Read** Actions access in the `@icco/react-common` package settings. Dependabot needs a `GH_PACKAGES_TOKEN` secret with `read:packages`.
+Actions use `GITHUB_TOKEN`, so this repository needs **Read** Actions access in the `@icco/react-common` package settings. Dependabot uses the same access and needs no secret.
