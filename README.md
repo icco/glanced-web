@@ -6,6 +6,7 @@ Desktop web UI for [Glanced](https://github.com/icco/glanced) cards at <https://
 
 ```sh
 export NODE_AUTH_TOKEN="$(gh auth token)"
+printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
 pnpm install --frozen-lockfile
 node e2e/mock-api.ts &
 GLANCED_API_URL=http://127.0.0.1:18081 pnpm dev
@@ -45,6 +46,6 @@ docker run --rm -p 8080:8080 -e GLANCED_API_URL=http://host.docker.internal:1808
 
 ## GitHub Packages
 
-The committed `.npmrc` sends only the `@icco` scope to GitHub Packages and reads credentials from `NODE_AUTH_TOKEN`. Locally, use a GitHub token with `read:packages`. Never commit the token.
+The committed `.npmrc` sends only the `@icco` scope to GitHub Packages. The token line belongs in `~/.npmrc`, because a committed one overrides Dependabot's own sign-in. Locally, use a GitHub token with `read:packages`. Never commit the token.
 
 Actions use `GITHUB_TOKEN`, so this repository needs **Read** Actions access in the `@icco/react-common` package settings. Dependabot uses the same access and needs no secret.
