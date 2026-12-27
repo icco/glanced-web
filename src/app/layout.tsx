@@ -6,13 +6,12 @@ import { WebVitals } from "@icco/react-common/WebVitals"
 import type { Metadata } from "next"
 import { Roboto, Roboto_Slab } from "next/font/google"
 import { headers } from "next/headers"
-import Link from "next/link"
 import type { ReactNode } from "react"
 import { Toaster } from "sonner"
 
 import { Header } from "@/components/Header"
 import { getToken } from "@/lib/session"
-import { legalLinks, site } from "@/lib/site"
+import { site } from "@/lib/site"
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -66,20 +65,6 @@ export default async function RootLayout({
           <main id="main" tabIndex={-1} className="flex-1">
             {children}
           </main>
-          <nav
-            aria-label="Legal"
-            className="flex justify-center gap-6 pt-12 text-sm text-base-content/70"
-          >
-            {legalLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="hover:text-base-content"
-              >
-                {l.name}
-              </Link>
-            ))}
-          </nav>
           <Footer sourceRepo={site.repository} {...site.footer} />
           <Toaster theme="system" position="bottom-right" />
         </ThemeProvider>
