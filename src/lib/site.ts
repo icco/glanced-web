@@ -8,8 +8,9 @@ export const site = {
   analyticsPath: "",
   footer: {
     showRecurseCenter: true,
-    // The shared footer's privacy link points at natwelch.com; Glanced links its own above the footer.
-    showPrivacyPolicy: false,
+    showPrivacyPolicy: true,
+    privacyHref: "/privacy",
+    termsHref: "/terms",
     showSocial: false,
     showRecurseRing: false,
     showXXIIVVRing: false,
@@ -27,8 +28,3 @@ export const signedOutLinks: NavLink[] = [
   { name: "Sign in", href: "/login", prefetch: false },
   { name: "Sign up", href: "/signup", prefetch: false },
 ]
-
-export const legalLinks = [
-  { name: "Privacy", href: "/privacy" },
-  { name: "Terms", href: "/terms" },
-] as const

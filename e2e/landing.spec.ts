@@ -27,17 +27,15 @@ test("privacy and terms render", async ({ page }) => {
   }
   for (const path of ["/", "/privacy", "/terms"]) {
     await page.goto(path)
-    const legal = page.getByRole("navigation", { name: "Legal" })
-    await expect(legal.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+    const footer = page.getByRole("contentinfo")
+    await expect(footer.getByTitle("Privacy Policy")).toHaveAttribute(
       "href",
       "/privacy"
     )
-    await expect(legal.getByRole("link", { name: "Terms" })).toHaveAttribute(
+    await expect(footer.getByTitle("Terms of Service")).toHaveAttribute(
       "href",
       "/terms"
     )
-    const nav = await legal.boundingBox()
-    const footer = await page.getByRole("contentinfo").boundingBox()
-    expect(nav?.y ?? Infinity).toBeLessThan(footer?.y ?? -Infinity)
+    await expect(page.getByRole("navigation", { name: "Legal" })).toHaveCount(0)
   }
 })
