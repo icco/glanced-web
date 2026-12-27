@@ -1,6 +1,7 @@
 import "server-only"
 
 import type {
+  Account,
   ArchiveRow,
   Board,
   Card,
@@ -22,6 +23,8 @@ export class ApiError extends Error {
 export class UnauthorizedError extends ApiError {}
 
 export class CardFullError extends ApiError {}
+
+export class WrongPasswordError extends ApiError {}
 
 export interface Api {
   getBoard(token: string, date: string): Promise<Board>
@@ -51,6 +54,11 @@ export interface Api {
     toDate: string,
     lineIds: string[]
   ): Promise<Line[]>
+  getAccount(token: string): Promise<Account>
+  changePassword(token: string, current: string, next: string): Promise<void>
+  revokeSession(token: string, id: string): Promise<void>
+  deleteAccount(token: string, password: string): Promise<void>
+  logout(token: string): Promise<void>
 }
 
 export function createApi(baseUrl: string, fetchFn: typeof fetch = fetch): Api {
@@ -84,6 +92,9 @@ export function createApi(baseUrl: string, fetchFn: typeof fetch = fetch): Api {
           : `${method} ${path} returned ${res.status}`
       if (res.status === 401) {
         throw new UnauthorizedError(res.status, reason)
+      }
+      if (res.status === 403) {
+        throw new WrongPasswordError(res.status, reason)
       }
       if (res.status === 409) {
         throw new CardFullError(res.status, reason)
@@ -125,6 +136,14 @@ export function createApi(baseUrl: string, fetchFn: typeof fetch = fetch): Api {
           line_ids: lineIds,
         })
       ).lines,
+    getAccount: (token) => call(token, "GET", "/v1/account"),
+    changePassword: (token, current, next) =>
+      call(token, "POST", "/v1/account/password", { current, new: next }),
+    revokeSession: (token, id) =>
+      call(token, "DELETE", `/v1/account/sessions/${seg(id)}`),
+    deleteAccount: (token, password) =>
+      call(token, "POST", "/v1/account/delete", { password }),
+    logout: (token) => call(token, "POST", "/v1/auth/logout"),
   }
 }
 

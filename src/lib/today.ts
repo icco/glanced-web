@@ -30,3 +30,12 @@ export function formatDay(date: string): string {
     timeZone: "UTC",
   })
 }
+
+export function formatDate(instant: string, timeZone: string): string {
+  return new Date(instant).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone,
+  })
+}
