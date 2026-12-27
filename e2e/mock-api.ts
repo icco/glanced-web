@@ -52,6 +52,24 @@ const SETTABLE = new Set(["empty", "half", "done", "delegated"])
 const states = new Map<string, State>()
 const failures = new Map<string, Failure[]>()
 
+interface Session {
+  id: string
+  user_agent: string
+  created_at: string
+  current: boolean
+}
+
+interface Account {
+  email: string
+  password: string
+  sessions: Session[]
+}
+
+const MIN_PASSWORD_LENGTH = 12
+const accounts = new Map<string, Account>()
+// Tokens that signed out or deleted their account.
+const gone = new Set<string>()
+
 function invalid(message: string): HttpError {
   return new HttpError(400, message)
 }
@@ -402,9 +420,83 @@ function takeFailure(token: string, method: string, path: string) {
   return list.splice(i, 1)[0]
 }
 
+type Result = [number, unknown?]
+
+function accountFor(token: string): Account {
+  let a = accounts.get(token)
+  if (!a) {
+    a = {
+      email: "ada@example.com",
+      password: "correct horse battery staple",
+      sessions: [
+        {
+          id: "aa".repeat(32),
+          user_agent: "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0",
+          created_at: "2026-12-01T09:30:00Z",
+          current: true,
+        },
+        {
+          id: "bb".repeat(32),
+          user_agent: "Glanced Android",
+          created_at: "2026-11-12T18:00:00Z",
+          current: false,
+        },
+      ],
+    }
+    accounts.set(token, a)
+  }
+  return a
+}
+
+function checkPassword(a: Account, given: unknown) {
+  if (given !== a.password) {
+    throw new HttpError(403, "wrong password")
+  }
+}
+
+function accountRoute(
+  token: string,
+  method: string,
+  parts: string[],
+  body: Body
+): Result | null {
+  const [, kind, action, id] = parts
+  if (method === "POST" && kind === "auth" && action === "logout" && !id) {
+    gone.add(token)
+    return [204]
+  }
+  if (kind !== "account") {
+    return null
+  }
+  const a = accountFor(token)
+  if (method === "GET" && !action) {
+    return [200, { email: a.email, sessions: a.sessions }]
+  }
+  if (method === "POST" && action === "password" && !id) {
+    checkPassword(a, body.current)
+    if (typeof body.new !== "string" || body.new.length < MIN_PASSWORD_LENGTH) {
+      throw invalid("password must be at least 12 characters")
+    }
+    a.password = body.new
+    return [204]
+  }
+  if (method === "DELETE" && action === "sessions" && id) {
+    if (!/^([0-9a-f]{2})+$/.test(id)) {
+      throw invalid("invalid id")
+    }
+    a.sessions = a.sessions.filter((s) => s.id !== id)
+    return [204]
+  }
+  if (method === "POST" && action === "delete" && !id) {
+    checkPassword(a, body.password)
+    gone.add(token)
+    return [204]
+  }
+  return null
+}
+
 // Each handler returns [status, body]; writes run on a copy that is kept only
 // on success, like the API's transactions.
-type Result = [number, unknown?]
 
 function route(
   st: State,
@@ -463,7 +555,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return
   }
   const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1]
-  if (!token) {
+  if (!token || gone.has(token)) {
     send(res, 401, { error: "unauthorized" })
     return
   }
@@ -496,6 +588,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     .split("/")
     .filter(Boolean)
     .map((p) => decodeURIComponent(p))
+  const account = accountRoute(token, method, parts, body)
+  if (account) {
+    send(res, ...account)
+    return
+  }
   const draft = clone(stateFor(token))
   const [status, out] = route(draft, method, parts, url.searchParams, body)
   states.set(token, draft)

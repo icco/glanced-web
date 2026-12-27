@@ -2,8 +2,13 @@ import { describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
 
-const { ApiError, CardFullError, createApi, UnauthorizedError } =
-  await import("@/lib/api")
+const {
+  ApiError,
+  CardFullError,
+  createApi,
+  UnauthorizedError,
+  WrongPasswordError,
+} = await import("@/lib/api")
 
 const base = "http://glanced-api:8080"
 
@@ -84,5 +89,55 @@ describe("createApi", () => {
       "a",
     ])
     expect(copies.map((l) => l.id)).toEqual(["c1"])
+  })
+
+  it("reads the account", async () => {
+    const account = { email: "ada@example.com", sessions: [] }
+    const { calls, api } = fake(200, account)
+    expect(await api.getAccount("t")).toEqual(account)
+    expect(calls[0].init.method).toBe("GET")
+    expect(calls[0].url).toBe(`${base}/v1/account`)
+  })
+
+  it("changes the password", async () => {
+    const { calls, api } = fake(204)
+    await api.changePassword("t", "old password", "a new passphrase")
+    expect(calls[0].init.method).toBe("POST")
+    expect(calls[0].url).toBe(`${base}/v1/account/password`)
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      current: "old password",
+      new: "a new passphrase",
+    })
+  })
+
+  it("revokes a session by id", async () => {
+    const { calls, api } = fake(204)
+    await api.revokeSession("t", "ab/12")
+    expect(calls[0].init.method).toBe("DELETE")
+    expect(calls[0].url).toBe(`${base}/v1/account/sessions/ab%2F12`)
+  })
+
+  it("deletes the account", async () => {
+    const { calls, api } = fake(204)
+    await api.deleteAccount("t", "old password")
+    expect(calls[0].init.method).toBe("POST")
+    expect(calls[0].url).toBe(`${base}/v1/account/delete`)
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      password: "old password",
+    })
+  })
+
+  it("signs the session out", async () => {
+    const { calls, api } = fake(204)
+    await api.logout("t")
+    expect(calls[0].init.method).toBe("POST")
+    expect(calls[0].url).toBe(`${base}/v1/auth/logout`)
+  })
+
+  it("throws WrongPasswordError on 403", async () => {
+    const { api } = fake(403, { error: "wrong password" })
+    await expect(api.deleteAccount("t", "nope")).rejects.toBeInstanceOf(
+      WrongPasswordError
+    )
   })
 })

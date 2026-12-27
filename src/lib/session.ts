@@ -26,6 +26,10 @@ export async function today(): Promise<string | null> {
   return tz ? localDate(new Date(), tz) : null
 }
 
+export async function timeZone(): Promise<string> {
+  return validTimeZone((await cookies()).get(TZ_COOKIE)?.value) ?? "UTC"
+}
+
 // An expired or revoked session surfaces as a 401 from any API call.
 export async function orLogin<T>(call: Promise<T>): Promise<T> {
   try {

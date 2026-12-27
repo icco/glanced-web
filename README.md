@@ -1,6 +1,6 @@
 # glanced-web
 
-Desktop web UI for [Glanced](https://github.com/icco/glanced) cards at <https://glanced.timeclimbers.com>. It reads and changes cards through [glanced-api](https://github.com/icco/glanced-api), which also serves the sign-in and account pages on the same host.
+Desktop web UI for [Glanced](https://github.com/icco/glanced) cards at <https://glanced.timeclimbers.com>. It reads and changes cards through [glanced-api](https://github.com/icco/glanced-api), which also serves the sign-in and sign-up pages on the same host.
 
 ## Run locally
 

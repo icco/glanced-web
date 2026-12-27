@@ -16,13 +16,13 @@ export const site = {
   },
 } as const
 
-// Account, sign-in, and sign-up are served by glanced-api, so prefetching them as Next routes would fail.
 export const signedInLinks: NavLink[] = [
   { name: "Today", href: "/" },
   { name: "Archive", href: "/archive" },
-  { name: "Account", href: "/account", prefetch: false },
+  { name: "Account", href: "/account" },
 ]
 
+// Sign-in and sign-up are served by glanced-api, so prefetching them as Next routes would fail.
 export const signedOutLinks: NavLink[] = [
   { name: "Sign in", href: "/login", prefetch: false },
   { name: "Sign up", href: "/signup", prefetch: false },

@@ -46,6 +46,18 @@ export interface ArchiveRow {
   total: number
 }
 
+export interface AccountSession {
+  id: string
+  user_agent: string
+  created_at: string
+  current: boolean
+}
+
+export interface Account {
+  email: string
+  sessions: AccountSession[]
+}
+
 export const LINES_PER_CARD = 10
 
 export const glyphs: Record<Signal, string> = {

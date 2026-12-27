@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatDay, localDate, validTimeZone } from "@/lib/today"
+import { formatDate, formatDay, localDate, validTimeZone } from "@/lib/today"
 
 describe("localDate", () => {
   it("uses the browser's zone, not the server's", () => {
@@ -33,5 +33,13 @@ describe("formatDay", () => {
   it("names the weekday and date without shifting zones", () => {
     expect(formatDay("2026-12-02")).toBe("Wed, Dec 2")
     expect(formatDay("2027-01-01")).toBe("Fri, Jan 1")
+  })
+})
+
+describe("formatDate", () => {
+  it("shows the day an instant fell on in the given zone", () => {
+    const instant = "2026-12-02T03:30:00Z"
+    expect(formatDate(instant, "UTC")).toBe("Dec 2, 2026")
+    expect(formatDate(instant, "America/New_York")).toBe("Dec 1, 2026")
   })
 })
