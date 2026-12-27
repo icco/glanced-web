@@ -26,7 +26,7 @@
     "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@icco/react-common": "^2026.11226.1",
+    "@icco/react-common": "^2026.11227.1",
     "jsdom": "^31.3.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
