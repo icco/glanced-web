@@ -113,8 +113,7 @@ export function HelpDialog({
           <h3 className="text-lg font-semibold">Line dots</h3>
           <Rows items={signals.map((s) => [glyphs[s], signalLabels[s]])} />
           <p className="text-sm text-base-content/70">
-            Done and carried-over lines are dimmed. Carried-over lines are also
-            struck through.
+            Done and carried-over lines are dimmed and struck through.
           </p>
         </section>
         {sections.map((s) => (
