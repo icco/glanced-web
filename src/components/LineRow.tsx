@@ -195,7 +195,7 @@ export function LineRow({
           type="button"
           onClick={edit}
           aria-label={line ? undefined : `Add a line in row ${number}`}
-          className={`min-h-10 min-w-0 flex-1 cursor-text text-left break-words ${muted ? "text-base-content/60" : ""} ${signal === "migrated" ? "line-through" : ""}`}
+          className={`min-h-10 min-w-0 flex-1 cursor-text text-left break-words ${muted ? "text-base-content/60 line-through" : ""}`}
         >
           {line?.text}
         </button>

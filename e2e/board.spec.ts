@@ -73,6 +73,25 @@ test("shows overflow lines", async ({ context, page }) => {
   await expect(rows.nth(10)).toContainText("Overflow item")
 })
 
+test("strikes through done lines", async ({ context, page }) => {
+  const { token } = await signIn(context)
+  await seed(token, {
+    cards: [card("next")],
+    lines: [line("next", 0, "Taxes"), line("next", 1, "Call Ada", "done")],
+  })
+  await page.goto("/")
+
+  const rows = regions(page).nth(1).getByRole("listitem")
+  await expect(rows.nth(1).getByRole("button", { name: "Call Ada" })).toHaveCSS(
+    "text-decoration-line",
+    "line-through"
+  )
+  await expect(rows.nth(0).getByRole("button", { name: "Taxes" })).toHaveCSS(
+    "text-decoration-line",
+    "none"
+  )
+})
+
 test("refreshes on focus", async ({ context, page }) => {
   const { token } = await signIn(context)
   const taxes = line("next", 0, "Taxes")
