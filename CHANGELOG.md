@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/icco/glanced-web/compare/v1.0.0...v1.0.1) (2027-01-02)
+
+### Miscellaneous Chores
+
+* **deps:** bump minimatch from 11.0.23 to 11.0.31 ([#18](https://github.com/icco/glanced-web/issues/18)) ([133e908](https://github.com/icco/glanced-web/commit/133e90894fec0c193f3a2a6cbe0197f2eb2c993a))
+
 ## 1.0.0 (2026-12-28)
 
 ### Features
